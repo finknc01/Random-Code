@@ -5,6 +5,8 @@ inventory, rack lookup, and visual rack elevations.
 
 ## RackScan
 
+- [One-time installer — builds four UserForms and all eight buttons](excel/vba/installer/README.md)
+
 - [Project overview and workbook layout](excel/vba/README.md)
 - [Install all eight ActiveX buttons](excel/vba/EIGHT_BUTTON_SETUP.md)
 - [Add Server UserForm setup](excel/vba/ADD_SERVER_FORM_SETUP.md)
