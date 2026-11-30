@@ -176,7 +176,11 @@ function RackButtons($sheet){
     $obj.Left=$x;$obj.Top=$y+$n*33
     $obj.Width=142;$obj.Height=28
     $obj.Placement=2;$obj.PrintObject=$false
-    $b=$obj.Object;$b.Caption=[string]$spec[0]
+    $b=$obj.Object
+    # Excel has a shape name and a VBA code name; these must match event handlers.
+    try { if ([string]$b.Name -ine [string]$spec[1]) { $b.Name=[string]$spec[1] } } catch {}
+    Ensure ([string]$b.Name -ieq [string]$spec[1]) "ActiveX code name mismatch for $($spec[1])"
+    $b.Caption=[string]$spec[0]
     $b.BackColor=Color ([int]$spec[2]) ([int]$spec[3]) ([int]$spec[4])
     $b.ForeColor=$navy;$b.Font.Name='Segoe UI';$b.Font.Size=10
     $b.Font.Bold=$true;$b.TakeFocusOnClick=$false;$b.TabStop=$false
@@ -230,7 +234,7 @@ $excel=$null;$book=$null;$saved=$false
 try{
   Write-Host 'Opening source workbook with macros disabled; original will NOT be saved.'
   $excel=New-Object -ComObject Excel.Application
-  $excel.Visible=$false;$excel.DisplayAlerts=$false
+  $excel.Visible=$true;$excel.DisplayAlerts=$false
   $excel.EnableEvents=$false;$excel.AutomationSecurity=3
   $book=$excel.Workbooks.Open($WorkbookPath,0,$false)
   Ensure (-not $book.ReadOnly) 'Workbook is read-only or locked'
