@@ -151,15 +151,17 @@ function UserForm($project,[string]$name,[string]$code,[string]$kind) {
   Write-Host "Created $name with designer-editable controls"
 }
 function RackButtons($sheet){
+  # Align ActiveX controls precisely over the button-preview cells of
+  # RackScan_Professional_Preview_With_Buttons.xlsx (B13:C16).
   $specs=@(
-    ,@('Add Server','cmdAddServer',199,233,216)
-    ,@('Edit Server','cmdEditServer',245,224,159)
-    ,@('Decom Server','cmdDecomServer',243,205,209)
-    ,@('Clear Search','cmdClear',220,226,232)
-    ,@('Refresh','cmdRefresh',208,226,245)
-    ,@('Audit Racks','cmdAuditRacks',208,226,245)
-    ,@('Print Search','cmdPrintSearch',220,226,232)
-    ,@('Print Racks','cmdPrintRacks',220,226,232)
+    ,@('Add Server','cmdAddServer','B13',199,233,216)
+    ,@('Edit Server','cmdEditServer','C13',245,224,159)
+    ,@('Decom Server','cmdDecomServer','B14',243,205,209)
+    ,@('Clear Search','cmdClear','C14',220,226,232)
+    ,@('Refresh','cmdRefresh','B15',208,226,245)
+    ,@('Audit Racks','cmdAuditRacks','C15',208,226,245)
+    ,@('Print Search','cmdPrintSearch','B16',220,226,232)
+    ,@('Print Racks','cmdPrintRacks','C16',220,226,232)
   )
   $names=@($specs | ForEach-Object {$_[1]})
   $objs=$sheet.OLEObjects()
@@ -167,24 +169,23 @@ function RackButtons($sheet){
     $old=$objs.Item($n)
     if($names -contains [string]$old.Name){$old.Delete()}
   }
-  $x=[double]$sheet.Range('B13').Left
-  $y=[double]$sheet.Range('B13').Top
-  $n=0
   foreach($spec in $specs){
+    $cell=$sheet.Range([string]$spec[2])
     $obj=$sheet.OLEObjects().Add('Forms.CommandButton.1')
     $obj.Name=[string]$spec[1]
-    $obj.Left=$x;$obj.Top=$y+$n*33
-    $obj.Width=142;$obj.Height=28
+    $obj.Left=[double]$cell.Left+1
+    $obj.Top=[double]$cell.Top+1
+    $obj.Width=[double]$cell.Width-2
+    $obj.Height=[double]$cell.Height-2
     $obj.Placement=2;$obj.PrintObject=$false
     $b=$obj.Object
     # Excel has a shape name and a VBA code name; these must match event handlers.
     try { if ([string]$b.Name -ine [string]$spec[1]) { $b.Name=[string]$spec[1] } } catch {}
     Ensure ([string]$b.Name -ieq [string]$spec[1]) "ActiveX code name mismatch for $($spec[1])"
     $b.Caption=[string]$spec[0]
-    $b.BackColor=Color ([int]$spec[2]) ([int]$spec[3]) ([int]$spec[4])
+    $b.BackColor=Color ([int]$spec[3]) ([int]$spec[4]) ([int]$spec[5])
     $b.ForeColor=$navy;$b.Font.Name='Segoe UI';$b.Font.Size=10
     $b.Font.Bold=$true;$b.TakeFocusOnClick=$false;$b.TabStop=$false
-    $n++
   }
   Write-Host 'Installed all eight Rack Lookup ActiveX buttons'
 }
