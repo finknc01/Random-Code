@@ -1,6 +1,6 @@
 # RackScan one-time full workbook installer
 
-Runs on Windows with desktop Excel. It creates a new macro-enabled Excel workbook, not an in-place edit.
+Runs on Windows with desktop Excel. It creates a new macro-enabled Excel workbook, not an in-place edit. The revised sample `.xlsx` includes eight visible, color-coded **preview cells**; these are not executable until the installer overlays native ActiveX controls in the new `.xlsm`.
 
 ## Instructions
 
@@ -19,7 +19,7 @@ frmAddServer, frmEditServer, frmDecomServer, frmRackAudit are genuine Excel-crea
 
 ## Eight worksheet buttons
 
-Add Server, Edit Server, Decom Server, Clear Search, Refresh, Audit Racks, Print Search, Print Racks. They are positioned vertically beginning near Rack Lookup!B13, to avoid the E:I search-results spill and K:M rack elevation.
+Add Server, Edit Server, Decom Server, Clear Search, Refresh, Audit Racks, Print Search, Print Racks. They are positioned in a two-column 4-row action panel at **Rack Lookup!B13:C16**, aligned over the visible preview controls in the revised sample `.xlsx`. The installer replaces the preview appearance with working ActiveX controls in the new `.xlsm`.
 
 ## Security and limitations
 
