@@ -284,7 +284,8 @@ try{
     $e3.Formula2=$formula
     Write-Host 'Installed the missing E3 lookup formula'
   }else{Write-Host 'Preserved existing E3 lookup formula'}
-  $book.SaveAs($OutputPath,52)
+  # Output was already converted to .xlsm before installing VBA.
+  $book.Save()
   $saved=$true
   Write-Host ""
   Write-Host "CREATED: $OutputPath"
