@@ -230,7 +230,7 @@ $m=[regex]::Match($formulaDoc,$pattern)
 Ensure $m.Success 'Could not locate the pinned E3 formula'
 $formula=$m.Groups[1].Value.Trim()
 
-$excel=$null;$book=$null;$saved=$false
+$excel=$null;$book=$null;$saved=$false;$installError=$null
 try{
   Write-Host 'Opening source workbook with macros disabled; original will NOT be saved.'
   $excel=New-Object -ComObject Excel.Application
@@ -249,9 +249,25 @@ try{
   foreach($name in @('Rack ID','Barcode','Rack Height')){
     $null=$rackTable.ListColumns.Item($name)
   }
+  # A macro-free .xlsx has no persisted VBA project. Save a NEW .xlsm
+  # first, letting Excel initialize its native VBProject before we inspect it.
+  # The source file is never saved or overwritten.
+  $book.SaveAs($OutputPath,52)
+  Write-Host 'Created new macro-enabled output workbook'
   try{$project=$book.VBProject;$null=$project.VBComponents.Count}
   catch{throw 'Excel denied access to VBA project automation. Do not bypass organizational policy; ask IT for permission.'}
-  Ensure ($project.Protection -eq 0) 'VBA project is locked or protected'
+  # Protection enum values are not reliable as a gate across Office versions
+  # and macro-free source workbooks. Test actual component editing instead.
+  $probe=$null
+  try{
+    $probe=$project.VBComponents.Add(1)
+    $project.VBComponents.Remove($probe)
+    $probe=$null
+  }catch{
+    $reason=$_.Exception.Message
+    if($null -ne $probe){try{$project.VBComponents.Remove($probe)}catch{}}
+    throw "Excel cannot modify this VBA project. Confirm 'Trust access to the VBA project object model' is allowed and the VBA project is not locked by your organization. Excel details: $reason"
+  }
 
   foreach($name in $modules){Module $project $name $sources[$name]}
   foreach($name in $forms.Keys){UserForm $project $name $sources[$name] $forms[$name]}
@@ -275,6 +291,9 @@ try{
   Write-Host 'Four designer-visible forms, sixteen VBA modules, eight ActiveX buttons and three sheet handlers.'
   Write-Host 'Open in Excel and run Debug > Compile VBAProject before testing.'
 }
+catch{
+  $installError=$_
+}
 finally{
   if($null -ne $book){
     try{$book.Close($false)}catch{}
@@ -287,4 +306,14 @@ finally{
   }
   [GC]::Collect();[GC]::WaitForPendingFinalizers()
 }
-if(-not $saved){throw 'Installer did not save a new workbook; original remains unchanged'}
+if(-not $saved){
+  # A failed attempt must not leave a half-configured workbook behind.
+  # The original input was never saved or changed on disk.
+  if(Test-Path -LiteralPath $OutputPath){
+    try{Remove-Item -LiteralPath $OutputPath -Force -ErrorAction Stop}catch{
+      Write-Warning "Could not remove incomplete output: $OutputPath"
+    }
+  }
+  if($null -ne $installError){throw $installError}
+  throw 'Installer did not save a new workbook; original remains unchanged'
+}
